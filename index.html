@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MahalLib Aero — The helicopter that takes off in your hand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #0B1130;
+    --night-2: #131b45;
+    --cyan: #3FE0D0;
+    --amber: #FFB13C;
+    --paper: #F4F1E9;
+    --ink: #0B1130;
+    --line: rgba(244,241,233,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'DM Sans', sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  a{text-decoration:none; color:inherit;}
+  .container{max-width:1120px; margin:0 auto; padding:0 24px;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:var(--night);
+    border-bottom:1px solid var(--line);
+  }
+  nav .container{
+    display:flex; align-items:center; justify-content:space-between;
+    height:68px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Baloo 2'; font-weight:800; font-size:1.3rem; color:var(--paper);
+  }
+  .logo .dot{width:10px; height:10px; border-radius:50%; background:var(--amber); box-shadow:0 0 12px var(--amber);}
+  .nav-cta{
+    background:var(--cyan); color:var(--night); font-weight:700;
+    padding:10px 20px; border-radius:100px; font-size:0.9rem;
+    transition:transform .15s ease;
+  }
+  .nav-cta:hover{transform:translateY(-2px);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:radial-gradient(ellipse 80% 60% at 70% 20%, var(--night-2), var(--night) 70%);
+    color:var(--paper);
+    position:relative;
+    padding:72px 0 0;
+    overflow:hidden;
+  }
+  .hero .container{
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:40px; align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--amber); font-weight:700; margin-bottom:18px;
+  }
+  .eyebrow::before{content:"●"; font-size:0.6rem; animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.25;}}
+  .hero h1{
+    font-size:clamp(2.3rem, 4.4vw, 3.6rem);
+    line-height:1.05;
+    margin-bottom:20px;
+  }
+  .hero h1 span{color:var(--cyan);}
+  .hero p.lead{
+    font-size:1.08rem; color:rgba(244,241,233,0.78); max-width:460px; margin-bottom:32px; line-height:1.6;
+  }
+  .price-row{display:flex; align-items:baseline; gap:14px; margin-bottom:26px;}
+  .price-now{font-family:'Baloo 2'; font-size:2.4rem; font-weight:800; color:var(--amber);}
+  .price-old{font-size:1.2rem; color:rgba(244,241,233,0.45); text-decoration:line-through;}
+  .price-badge{
+    background:rgba(63,224,208,0.14); color:var(--cyan); font-weight:700; font-size:0.78rem;
+    padding:5px 12px; border-radius:100px; border:1px solid rgba(63,224,208,0.35);
+  }
+  .btn-primary{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--cyan); color:var(--night); font-weight:700; font-size:1.02rem;
+    padding:17px 30px; border-radius:100px; border:none; cursor:pointer;
+    box-shadow:0 8px 24px rgba(63,224,208,0.25);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{transform:translateY(-3px); box-shadow:0 12px 30px rgba(63,224,208,0.35);}
+  .trust-row{
+    display:flex; gap:22px; margin-top:22px; flex-wrap:wrap;
+    font-size:0.82rem; color:rgba(244,241,233,0.65);
+  }
+  .trust-row span{display:flex; align-items:center; gap:6px;}
+
+  .hero-visual{
+    position:relative; display:flex; justify-content:center; align-items:flex-end;
+    padding-top:20px;
+  }
+  .hand-glow{
+    position:absolute; bottom:10%; width:340px; height:340px;
+    background:radial-gradient(circle, rgba(255,177,60,0.25), transparent 70%);
+    filter:blur(10px);
+  }
+  .hero-img-wrap{
+    position:relative; z-index:2;
+    background:linear-gradient(160deg, rgba(63,224,208,0.14), rgba(255,177,60,0.08));
+    border-radius:28px; padding:22px;
+    border:1px solid var(--line);
+  }
+  .hero-img-wrap img{
+    width:100%; max-width:360px; display:block; border-radius:18px;
+    animation:hover 3.4s ease-in-out infinite;
+  }
+  @keyframes hover{
+    0%,100%{transform:translateY(0px);}
+    50%{transform:translateY(-14px);}
+  }
+  .flight-path{
+    position:absolute; inset:0; z-index:1; pointer-events:none;
+  }
+
+  /* ---------- MARQUEE ---------- */
+  .marquee{
+    background:var(--amber); color:var(--night); font-weight:700;
+    font-family:'Baloo 2'; font-size:0.95rem; padding:11px 0; overflow:hidden;
+    white-space:nowrap;
+  }
+  .marquee-track{display:inline-block; padding-left:100%; animation:scroll 22s linear infinite;}
+  @keyframes scroll{ from{transform:translateX(0);} to{transform:translateX(-100%);} }
+  .marquee-track span{margin:0 26px;}
+
+  /* ---------- HOW IT WORKS ---------- */
+  section{padding:88px 0;}
+  .section-head{max-width:600px; margin-bottom:52px;}
+  .section-head .kicker{
+    color:#B8622E; font-weight:700; font-size:0.8rem; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:10px; display:block;
+  }
+  .section-head h2{font-size:clamp(1.8rem,3vw,2.4rem); line-height:1.15;}
+
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:28px;}
+  .step-card{
+    background:var(--night); color:var(--paper); border-radius:20px; padding:32px 26px;
+    position:relative; overflow:hidden;
+  }
+  .step-card .num{
+    font-family:'Baloo 2'; font-size:2.6rem; font-weight:800; color:var(--cyan); opacity:0.5; line-height:1;
+  }
+  .step-card h3{font-size:1.15rem; margin:14px 0 8px;}
+  .step-card p{color:rgba(244,241,233,0.68); font-size:0.92rem; line-height:1.55;}
+
+  /* ---------- FEATURES ---------- */
+  .features{background:var(--night-2); color:var(--paper);}
+  .features .section-head .kicker{color:var(--cyan);}
+  .feature-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border-radius:20px; overflow:hidden;}
+  .feature-item{background:var(--night); padding:30px 26px;}
+  .feature-item h3{font-size:1.05rem; margin-bottom:8px; color:var(--paper);}
+  .feature-item p{font-size:0.88rem; color:rgba(244,241,233,0.62); line-height:1.55;}
+  .feature-item .ico{font-size:1.6rem; margin-bottom:14px; display:block;}
+
+  /* ---------- GALLERY ---------- */
+  .gallery-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  .gallery-grid img{width:100%; height:210px; object-fit:cover; border-radius:16px; border:1px solid rgba(11,17,48,0.08);}
+  .gallery-grid img:nth-child(1),.gallery-grid img:nth-child(4){margin-top:26px;}
+
+  /* ---------- SPECS ---------- */
+  .specs-wrap{display:grid; grid-template-columns:0.9fr 1.1fr; gap:50px; align-items:center;}
+  .specs-img{
+    background:var(--paper); border:1px solid rgba(11,17,48,0.1); border-radius:22px; padding:20px;
+  }
+  .specs-img img{width:100%; border-radius:14px;}
+  .spec-table{width:100%; border-collapse:collapse;}
+  .spec-table tr{border-bottom:1px solid rgba(11,17,48,0.1);}
+  .spec-table td{padding:14px 4px; font-size:0.92rem;}
+  .spec-table td:first-child{color:#6b6558; font-weight:500;}
+  .spec-table td:last-child{font-weight:700; text-align:right;}
+
+  /* ---------- ORDER FORM ---------- */
+  .order-section{
+    background:linear-gradient(155deg, var(--night), var(--night-2));
+    color:var(--paper); position:relative; overflow:hidden;
+  }
+  .order-wrap{
+    display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:flex-start;
+  }
+  .order-wrap h2{font-size:clamp(1.8rem,3vw,2.3rem); margin-bottom:16px;}
+  .order-wrap p.sub{color:rgba(244,241,233,0.68); margin-bottom:26px; line-height:1.6;}
+  .badge-row{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:10px;}
+  .badge-row .b{
+    background:rgba(63,224,208,0.1); border:1px solid rgba(63,224,208,0.3); color:var(--cyan);
+    font-size:0.82rem; font-weight:600; padding:8px 14px; border-radius:100px;
+  }
+  form.order-form{
+    background:var(--paper); color:var(--ink); border-radius:22px; padding:34px;
+  }
+  form.order-form h3{font-size:1.2rem; margin-bottom:4px;}
+  form.order-form .price-line{color:#B8622E; font-weight:700; margin-bottom:20px; display:block;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:0.82rem; font-weight:600; margin-bottom:6px; color:#4a4638;}
+  .field input, .field select{
+    width:100%; padding:13px 14px; border-radius:10px; border:1.5px solid rgba(11,17,48,0.15);
+    font-family:'DM Sans'; font-size:0.95rem; background:#fff;
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--cyan);}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .submit-btn{
+    width:100%; background:var(--night); color:var(--paper); font-weight:700; font-size:1.02rem;
+    padding:16px; border-radius:12px; border:none; cursor:pointer; margin-top:6px;
+    font-family:'Baloo 2';
+  }
+  .submit-btn:hover{background:#1c2660;}
+  .form-note{font-size:0.78rem; color:#8a8574; margin-top:12px; text-align:center;}
+
+  /* ---------- FAQ ---------- */
+  .faq-item{border-bottom:1px solid rgba(11,17,48,0.12); padding:22px 0;}
+  .faq-item summary{
+    cursor:pointer; font-weight:700; font-size:1.02rem; list-style:none; display:flex; justify-content:space-between; align-items:center;
+  }
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item summary::after{content:"+"; font-size:1.4rem; color:var(--amber); font-weight:400;}
+  .faq-item[open] summary::after{content:"–";}
+  .faq-item p{margin-top:12px; color:#5c5748; line-height:1.6; font-size:0.94rem;}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--night); color:rgba(244,241,233,0.55); padding:40px 0; font-size:0.85rem;}
+  footer .container{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;}
+
+  @media(max-width:860px){
+    .hero .container{grid-template-columns:1fr;}
+    .hero-visual{padding-top:40px;}
+    .steps{grid-template-columns:1fr;}
+    .feature-grid{grid-template-columns:1fr;}
+    .gallery-grid{grid-template-columns:repeat(2,1fr);}
+    .gallery-grid img:nth-child(1),.gallery-grid img:nth-child(4){margin-top:0;}
+    .specs-wrap{grid-template-columns:1fr;}
+    .order-wrap{grid-template-columns:1fr;}
+    .field-row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo"><span class="dot"></span>MahalLib</div>
+    <a href="#order" class="nav-cta">Order now</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="hero-copy">
+      <span class="eyebrow">Takes off on its own</span>
+      <h1>It lifts off the moment you reach out <span>your hand</span>.</h1>
+      <p class="lead">MahalLib Aero is a mini helicopter with an infrared sensor: slide your hand underneath and it takes off by itself. Fly it further with the included remote. No app, no hassle — just flight.</p>
+      <div class="price-row">
+        <span class="price-now">$30.99</span>
+        <span class="price-old">$43.99</span>
+        <span class="price-badge">30% off today</span>
+      </div>
+      <a href="#order" class="btn-primary">Get mine →</a>
+      <div class="trust-row">
+        <span>💵 Cash on delivery</span>
+        <span>🚚 Nationwide delivery</span>
+        <span>🔋 USB rechargeable</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hand-glow"></div>
+      <div class="hero-img-wrap">
+        <img src="https://media.s-bol.com/gPx0EoxpWPkD/EJmpDY/550x550.jpg" alt="MahalLib Aero infrared helicopter">
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee">
+  <div class="marquee-track">
+    <span>✦ AUTOMATIC TAKEOFF VIA INFRARED SENSOR</span>
+    <span>✦ SOFT, PAIN-FREE BLADES</span>
+    <span>✦ CASH ON DELIVERY NATIONWIDE</span>
+    <span>✦ AGES 6+ — ADULTS GET HOOKED TOO</span>
+    <span>✦ AUTOMATIC TAKEOFF VIA INFRARED SENSOR</span>
+    <span>✦ SOFT, PAIN-FREE BLADES</span>
+    <span>✦ CASH ON DELIVERY NATIONWIDE</span>
+    <span>✦ AGES 6+ — ADULTS GET HOOKED TOO</span>
+  </div>
+</div>
+
+<section id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">How it works</span>
+      <h2>Three moves, and it flies.</h2>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="num">01</div>
+        <h3>Charge it</h3>
+        <p>Plug in the included USB cable. A full charge gives you around 15 minutes of flight time.</p>
+      </div>
+      <div class="step-card">
+        <div class="num">02</div>
+        <h3>Reach out your hand</h3>
+        <p>The infrared sensor detects the airflow beneath the unit and triggers automatic takeoff — no buttons needed.</p>
+      </div>
+      <div class="step-card">
+        <div class="num">03</div>
+        <h3>Fly your way</h3>
+        <p>Use the remote with its dedicated START button, or keep guiding it by hand. Both modes work together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">What makes it different</span>
+      <h2 style="color:var(--paper);">Built so a crash never stops the fun.</h2>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-item">
+        <span class="ico">🖐️</span>
+        <h3>Infrared LED sensor</h3>
+        <p>Detects a hand nearby and triggers automatic takeoff, no manual controls needed.</p>
+      </div>
+      <div class="feature-item">
+        <span class="ico">🎮</span>
+        <h3>Remote included</h3>
+        <p>6-meter range, with a dedicated START button for a classic ground takeoff.</p>
+      </div>
+      <div class="feature-item">
+        <span class="ico">🪶</span>
+        <h3>Soft blades</h3>
+        <p>Made from flexible material, so you can catch it mid-flight without getting hurt.</p>
+      </div>
+      <div class="feature-item">
+        <span class="ico">💡</span>
+        <h3>Blinking LED light</h3>
+        <p>A light at the base of the unit signals its position, even in dim indoor settings.</p>
+      </div>
+      <div class="feature-item">
+        <span class="ico">🛡️</span>
+        <h3>Triple protection</h3>
+        <p>3-second on/off delay, automatic shutoff on impact, and a safety lock.</p>
+      </div>
+      <div class="feature-item">
+        <span class="ico">🔋</span>
+        <h3>USB rechargeable</h3>
+        <p>No batteries to buy for the unit itself — just recharge from a computer or USB charger.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">In pictures</span>
+      <h2>MahalLib Aero from every angle.</h2>
+    </div>
+    <div class="gallery-grid">
+      <img src="https://media.s-bol.com/YRQ8mRp4AmmA/EJmpDY/550x396.jpg" alt="View 1">
+      <img src="https://media.s-bol.com/YRQ8RORWkJN9/EJmpDY/550x271.jpg" alt="View 2">
+      <img src="https://media.s-bol.com/3GjNPoNKpXXn/EJmpDY/550x437.jpg" alt="View 3">
+      <img src="https://media.s-bol.com/q9V1nBVQWn6r/EJmpDY/550x371.jpg" alt="View 4">
+    </div>
+  </div>
+</section>
+
+<section id="specs" style="background:var(--paper);">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">Specs</span>
+      <h2>Everything you need to know before ordering.</h2>
+    </div>
+    <div class="specs-wrap">
+      <div class="specs-img">
+        <img src="https://media.s-bol.com/r6E1oDE2WoB6/EJmpDY/550x524.jpg" alt="MahalLib Aero detail">
+      </div>
+      <table class="spec-table">
+        <tr><td>Brand</td><td>Syma (via MahalLib)</td></tr>
+        <tr><td>Length</td><td>20 cm</td></tr>
+        <tr><td>Weight</td><td>50 g</td></tr>
+        <tr><td>Color</td><td>Black</td></tr>
+        <tr><td>Remote range</td><td>6 m</td></tr>
+        <tr><td>Flight time</td><td>~15 min per charge</td></tr>
+        <tr><td>Power</td><td>USB rechargeable battery</td></tr>
+        <tr><td>Recommended use</td><td>Indoor</td></tr>
+        <tr><td>Age range</td><td>6+, adult supervision recommended</td></tr>
+        <tr><td>Box contents</td><td>1 helicopter, 1 remote, 1 USB cable</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="order-section" id="order">
+  <div class="container">
+    <div class="order-wrap">
+      <div>
+        <span class="eyebrow" style="color:var(--cyan);">Limited-time offer</span>
+        <h2>Your MahalLib Aero is waiting.</h2>
+        <p class="sub">Fill in the form and we'll reach out to confirm your order before it ships to your door. You only pay when it arrives — no risk at all.</p>
+        <div class="badge-row">
+          <span class="b">💵 Cash on delivery</span>
+          <span class="b">🚚 Fast shipping</span>
+          <span class="b">↩️ Money-back guarantee</span>
+        </div>
+      </div>
+      <form class="order-form" id="orderForm" onsubmit="return sendOrderToWhatsApp(event)">
+        <h3>Order form</h3>
+        <span class="price-line">$30.99 — Free shipping today</span>
+        <div class="field">
+          <label>Full name</label>
+          <input type="text" id="ord-name" placeholder="Your first and last name" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Phone number</label>
+            <input type="tel" id="ord-phone" placeholder="Your phone number" required>
+          </div>
+          <div class="field">
+            <label>City</label>
+            <input type="text" id="ord-city" placeholder="Your city" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Delivery address</label>
+          <input type="text" id="ord-address" placeholder="Street, building, apartment" required>
+        </div>
+        <div class="field">
+          <label>Quantity</label>
+          <select id="ord-qty">
+            <option>1 helicopter — $30.99</option>
+            <option>2 helicopters — $55.99</option>
+            <option>3 helicopters — $79.99</option>
+          </select>
+        </div>
+        <button type="submit" class="submit-btn">Confirm my order</button>
+        <p class="form-note">No online payment. You pay in cash when your package arrives.</p>
+      </form>
+      <script>
+        // ⚠️ Replace with your real WhatsApp Business number (country code, no + or spaces)
+        const WHATSAPP_NUMBER = "212709871193";
+
+        function sendOrderToWhatsApp(e){
+          e.preventDefault();
+          const name = document.getElementById('ord-name').value;
+          const phone = document.getElementById('ord-phone').value;
+          const city = document.getElementById('ord-city').value;
+          const address = document.getElementById('ord-address').value;
+          const qty = document.getElementById('ord-qty').value;
+
+          const message =
+            "New order — MahalLib Aero\n" +
+            "Name: " + name + "\n" +
+            "Phone: " + phone + "\n" +
+            "City: " + city + "\n" +
+            "Address: " + address + "\n" +
+            "Order: " + qty;
+
+          const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+          window.open(url, "_blank");
+
+          const btn = e.target.querySelector('.submit-btn');
+          btn.textContent = "Redirecting to WhatsApp...";
+          btn.style.background = "#1c2660";
+          return false;
+        }
+      </script>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="background:var(--paper);">
+  <div class="container" style="max-width:760px;">
+    <div class="section-head">
+      <span class="kicker">Frequently asked questions</span>
+      <h2>Before you order</h2>
+    </div>
+    <details class="faq-item" open>
+      <summary>How does the automatic takeoff work?</summary>
+      <p>An infrared sensor on the underside of the unit detects the airflow created by your hand. As soon as it does, the helicopter takes off on its own — that's what makes it so easy to use, even with zero experience.</p>
+    </details>
+    <details class="faq-item">
+      <summary>What age is it suitable for?</summary>
+      <p>It's recommended for ages 6 and up, always under adult supervision. The soft blades reduce the risk of injury on contact.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How long does a charge last?</summary>
+      <p>A full charge via the included USB cable gives you about 15 minutes of continuous flight time.</p>
+    </details>
+    <details class="faq-item">
+      <summary>How does payment work?</summary>
+      <p>You don't pay anything online. Payment is made in cash directly to the courier when your package arrives.</p>
+    </details>
+    <details class="faq-item">
+      <summary>Which areas do you deliver to?</summary>
+      <p>Delivery is available nationwide. Delivery time varies by location, typically between 2 and 5 business days.</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="logo"><span class="dot"></span>MahalLib</div>
+    <span>© 2026 MahalLib — Online store. Cash on delivery.</span>
+  </div>
+</footer>
+
+</body>
+</html>
